@@ -1,2 +1,2 @@
-My Mandarin Daily – voice and speed update
-Upload all five files to the root of your GitHub Pages repository, replacing the old versions. The Settings speed selector now includes 0.25× and 0.5×, and the voice test uses the selected speed. Male/Female voice selection remains available. Actual speech speed and voice availability depend on the voices installed on the iPhone.
+My Mandarin Daily – repeat interval update
+This version adds 0.25-second and 0.5-second choices to the Repeat interval setting. It retains male/female voice selection and 0.25×, 0.5×, 0.75×, 0.9×, and 1× speech speeds. Upload all five files to the root of your GitHub Pages repository, replacing the previous versions.
