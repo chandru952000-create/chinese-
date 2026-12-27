@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mandarin Daily">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>My Mandarin Daily</title>
+<style>
+:root{--bg:#f4f7f4;--card:#fff;--ink:#17251f;--muted:#718078;--green:#167b59;--mint:#e5f4ec;--line:#e5ebe6;--gold:#f5b94c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{padding:calc(env(safe-area-inset-top) + 18px) 20px 16px;background:linear-gradient(135deg,#e8f5ed,#f7f8f2)}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:20px;font-weight:800}.sub{font-size:12px;color:var(--muted);margin-top:4px}.pill{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 11px;font-size:12px;color:var(--green);font-weight:700}
+main{max-width:680px;margin:auto;padding:16px}.section{margin:18px 0}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.section h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:12px;box-shadow:0 5px 18px #20382a08}
+.searchrow{display:flex;gap:8px}.searchrow input{min-width:0;flex:1}
+input,select{font:inherit;border:1px solid var(--line);background:#fbfdfb;border-radius:13px;padding:13px;color:var(--ink);outline:none}input:focus{border-color:var(--green)}
+button{border:0;border-radius:13px;padding:12px 14px;font:600 14px inherit;cursor:pointer;background:var(--mint);color:var(--green)}button.primary{background:var(--green);color:#fff}button.dark{background:#263a31;color:#fff}button:active{transform:scale(.98)}button:disabled{opacity:.45}
+.word-cn{font-size:40px;font-weight:800;letter-spacing:2px;text-align:center;margin:5px 0}.pinyin{text-align:center;color:var(--green);font-size:21px;font-weight:650}.meaning{text-align:center;color:var(--muted);margin:5px 0 14px}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.controls button{min-width:68px}.loop{background:#fff4dc;color:#8b5a00}.loop.active{background:#ffe2a4;box-shadow:0 0 0 2px var(--gold) inset}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.sentence-cn{font-size:23px;font-weight:750;line-height:1.5}.sentence-py{color:var(--green);margin:6px 0}.sentence-en{color:var(--muted);line-height:1.4}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f8fbf8;border-radius:14px;padding:12px}.stat strong{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(env(safe-area-inset-bottom) + 8px);z-index:5}
+nav button{background:transparent;color:var(--muted);padding:7px 10px;font-size:12px}nav button.active{color:var(--green);background:var(--mint)}
+.tab{display:none}.tab.active{display:block}.small{font-size:12px}.vocab-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.vocab-item:last-child{border:0}.vocab-item strong{font-size:19px}.tag{font-size:11px;color:var(--green);background:var(--mint);border-radius:12px;padding:4px 7px}
+.quiz-opt{display:block;width:100%;text-align:left;margin:8px 0;background:#f6faf7;color:var(--ink);border:1px solid var(--line)}.feedback{padding:10px;border-radius:12px;margin-top:10px;background:var(--mint);color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">我的中文日記 🌱</div><div class="sub">My Mandarin Daily · Traditional Chinese</div></div><div class="pill">TOCFL A2</div></div></header>
+<main>
+<section id="home" class="tab active">
+ <div class="section"><div class="section-head"><h2>Today’s learning</h2><span class="muted" id="today"></span></div>
+ <div class="stats"><div class="stat"><strong id="count">0</strong><span>Saved words</span></div><div class="stat"><strong id="streak">1</strong><span>Day streak*</span></div><div class="stat"><strong>10 min</strong><span>Listening goal</span></div></div></div>
+ <div class="section"><div class="section-head"><h2>Find a Chinese word</h2><span class="muted">English → 中文</span></div>
+ <div class="card"><div class="searchrow"><input id="search" placeholder="Type an English word, e.g. understand"><button class="primary" id="lookup">Search</button></div><div class="muted small" style="margin-top:8px">Search a word or short phrase. Built-in words work offline; new translations need internet.</div><div class="row" style="margin-top:9px"><button id="openTranslator" type="button">Open Google Translate</button><button id="pasteTranslation" type="button">Paste Chinese result</button></div><div class="muted small" id="lookupStatus" role="status" aria-live="polite" style="margin-top:8px"></div></div>
+ <div class="card" id="wordCard"><div class="muted" style="text-align:center">Your searched word will appear here</div><div class="word-cn" id="cn">你好</div><div class="pinyin" id="py">nǐ hǎo</div><div class="meaning" id="en">Hello · Hi</div><div class="controls"><button id="play">▶ Play</button><button id="loop" class="loop">🔁 Loop</button><button id="pause">Ⅱ Pause</button><button id="stop">■ Stop</button></div><div class="row" style="margin-top:12px"><button id="slow">🐢 Slow</button><button id="normal">▶ Normal</button><button id="save" class="primary">＋ Save word</button></div><div class="muted small" id="loopStatus" style="text-align:center;margin-top:10px">Loop off · Repeats: 0</div></div></div>
+ <div class="section"><div class="section-head"><h2>Daily useful sentence</h2><span class="tag">A2 level</span></div><div class="card"><div class="sentence-cn" id="dailyCn">不好意思，請問洗手間在哪裡？</div><div class="sentence-py" id="dailyPy">Bù hǎo yìsi, qǐngwèn xǐshǒujiān zài nǎlǐ?</div><div class="sentence-en" id="dailyEn">Excuse me, where is the restroom?</div><div class="controls" style="justify-content:flex-start;margin-top:13px"><button id="sentencePlay">🔊 Listen</button><button id="sentenceLoop" class="loop">🔁 Repeat sentence</button></div></div></div>
+ </section>
+ <section id="vocabulary" class="tab"><div class="section-head"><h2>My vocabulary notebook</h2><span class="muted" id="vocabCount"></span></div>
+ <div class="card"><h3 style="margin:0 0 8px">Import Excel vocabulary</h3>
+ <div class="muted small">Choose an .xlsx, .xls or .csv file. Use columns named English, Chinese, Pinyin and Meaning (Pinyin and Meaning are optional).</div>
+ <input id="excelFile" type="file" accept=".xlsx,.xls,.csv" style="width:100%;margin-top:12px">
+ <button id="importExcel" class="primary" type="button" style="width:100%;margin-top:10px">Import vocabulary file</button>
+ <div class="muted small" id="importStatus" role="status" aria-live="polite" style="margin-top:9px"></div>
+ <div class="muted small" style="margin-top:8px">Example: English = understand · Chinese = 了解 · Pinyin = liǎojiě · Meaning = understand</div>
+ </div>
+ <div class="card"><input id="filter" placeholder="Search saved words" style="width:100%"><div id="vocabList" style="margin-top:8px"></div></div></section>
+ <section id="practice" class="tab"><div class="section-head"><h2>Listening & speaking practice</h2><span class="tag">5 questions</span></div><div class="card"><div class="muted">Listen to the Mandarin word. Choose its English meaning.</div><div class="word-cn" id="quizCn" style="margin-top:18px">謝謝</div><div class="controls"><button class="primary" id="quizPlay">🔊 Listen</button></div><div id="options"></div><div id="feedback"></div><button id="nextQuiz" class="primary" style="width:100%;margin-top:10px">Next question</button><div class="muted small" id="score" style="margin-top:12px">Score: 0 / 0</div></div></section>
+ <section id="settings" class="tab"><h2>Settings</h2><div class="card"><label class="muted">Listening speed</label><select id="speed" style="width:100%;margin:8px 0"><option value=".75">Slow · 0.75×</option><option value=".9">Gentle · 0.9×</option><option value="1" selected>Normal · 1×</option></select><label class="muted">Repeat interval</label><select id="interval" style="width:100%;margin:8px 0"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="3">3 seconds</option><option value="5">5 seconds</option></select><label class="muted">Repeat count</label><select id="repeatCount" style="width:100%;margin:8px 0"><option value="5">5 times</option><option value="10">10 times</option><option value="20">20 times</option><option value="0" selected>Unlimited</option></select><button id="testVoice" class="primary" style="width:100%;margin-top:8px">Test Mandarin voice</button><p class="muted small">Choose a Mandarin (Taiwan) voice if your iPhone offers one. Audio uses the speech voices installed on your device.</p><button id="clear" style="width:100%;color:#a33;background:#fff0f0">Clear saved vocabulary</button></div><div class="card"><strong>Install on iPhone</strong><p class="muted">Open this page in Safari → Share → Add to Home Screen. The app stores your saved words on this device.</p></div></section>
+</main>
+<nav><button class="active" data-tab="home">🏠<br>Home</button><button data-tab="vocabulary">📚<br>Words</button><button data-tab="practice">🎧<br>Practice</button><button data-tab="settings">⚙️<br>Settings</button></nav>
+<footer>*Streak display is a simple starter counter. Your words and settings are stored locally on this device.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let current={en:"Hello",cn:"你好",py:"nǐ hǎo"},loopTimer=null,loopOn=false,repeats=0,utterance=null,sentenceLoop=false,quizIndex=0,score=0,answered=0;
+const daily=[
+["不好意思，請問洗手間在哪裡？","Bù hǎo yìsi, qǐngwèn xǐshǒujiān zài nǎlǐ?","Excuse me, where is the restroom?"],
+["我想要一杯咖啡，謝謝。","Wǒ xiǎng yào yì bēi kāfēi, xièxie.","I would like a cup of coffee, thank you."],
+["請問，這個多少錢？","Qǐngwèn, zhège duōshǎo qián?","Excuse me, how much is this?"],
+["我今天有一點忙。","Wǒ jīntiān yǒu yìdiǎn máng.","I am a little busy today."],
+["你可以再說一次嗎？","Nǐ kěyǐ zài shuō yí cì ma?","Could you say that one more time?"],
+["我聽不懂，可以說慢一點嗎？","Wǒ tīng bù dǒng, kěyǐ shuō màn yìdiǎn ma?","I don't understand. Could you speak more slowly?"],
+["我正在學中文。","Wǒ zhèngzài xué Zhōngwén.","I am learning Chinese."]
+];
+const bank=[
+{en:"understand",cn:"了解",py:"liǎojiě",meaning:"to understand"},
+{en:"thank you",cn:"謝謝",py:"xièxie",meaning:"thank you"},
+{en:"hello",cn:"你好",py:"nǐ hǎo",meaning:"hello"},
+{en:"eat",cn:"吃",py:"chī",meaning:"to eat"},
+{en:"drink",cn:"喝",py:"hē",meaning:"to drink"},
+{en:"work",cn:"工作",py:"gōngzuò",meaning:"work; to work"},
+{en:"study",cn:"讀書",py:"dúshū",meaning:"to study"},
+{en:"today",cn:"今天",py:"jīntiān",meaning:"today"},
+{en:"tomorrow",cn:"明天",py:"míngtiān",meaning:"tomorrow"},
+{en:"busy",cn:"忙",py:"máng",meaning:"busy"},
+{en:"beautiful",cn:"漂亮",py:"piàoliang",meaning:"beautiful"},
+{en:"friend",cn:"朋友",py:"péngyǒu",meaning:"friend"},
+{en:"water",cn:"水",py:"shuǐ",meaning:"water"},
+{en:"restaurant",cn:"餐廳",py:"cāntīng",meaning:"restaurant"},
+{en:"where",cn:"哪裡",py:"nǎlǐ",meaning:"where"}
+];
+let saved=JSON.parse(localStorage.getItem("mandarinWords")||"[]");
+function persist(){localStorage.setItem("mandarinWords",JSON.stringify(saved));$("count").textContent=saved.length;$("vocabCount").textContent=saved.length+" words";renderVocab()}
+function pickVoice(){let vs=speechSynthesis.getVoices();return vs.find(v=>/zh-TW/i.test(v.lang))||vs.find(v=>/zh/i.test(v.lang))||null}
+function speak(text,rate=1){if(!("speechSynthesis"in window)){alert("Speech audio is not supported in this browser.");return}speechSynthesis.cancel();utterance=new SpeechSynthesisUtterance(text);utterance.lang="zh-TW";utterance.rate=rate;let v=pickVoice();if(v)utterance.voice=v;speechSynthesis.speak(utterance)}
+function stopLoop(){loopOn=false;clearTimeout(loopTimer);loopTimer=null;speechSynthesis.cancel();$("loop").classList.remove("active");$("loopStatus").textContent="Loop off · Repeats: "+repeats}
+function startLoop(text,isSentence=false){stopLoop();loopOn=true;repeats=0;let limit=+$("repeatCount").value;let rate=+$("speed").value;let gap=+$("interval").value*1000;if(!isSentence){$("loop").classList.add("active")}else{$("sentenceLoop").classList.add("active")}
+function once(){if(!loopOn)return;if(limit&&repeats>=limit){stopLoop();$("sentenceLoop").classList.remove("active");return}repeats++;$("loopStatus").textContent="Loop ON · Repetition "+repeats+(limit?" / "+limit:" / Unlimited");let u=new SpeechSynthesisUtterance(text);u.lang="zh-TW";u.rate=rate;let v=pickVoice();if(v)u.voice=v;u.onend=()=>{if(loopOn)loopTimer=setTimeout(once,gap)};u.onerror=()=>{if(loopOn)loopTimer=setTimeout(once,gap)};speechSynthesis.speak(u)}once()}
+$("play").onclick=()=>{stopLoop();speak(current.cn,+$("speed").value)};
+$("loop").onclick=()=>loopOn?stopLoop():startLoop(current.cn);
+$("pause").onclick=()=>speechSynthesis.pause();$("stop").onclick=stopLoop;
+$("slow").onclick=()=>{stopLoop();speak(current.cn,.7)};$("normal").onclick=()=>{stopLoop();speak(current.cn,1)};
+$("sentencePlay").onclick=()=>{sentenceLoop=false;$("sentenceLoop").classList.remove("active");stopLoop();speak($("dailyCn").textContent)};
+$("sentenceLoop").onclick=()=>{if(loopOn){stopLoop();$("sentenceLoop").classList.remove("active")}else startLoop($("dailyCn").textContent,true)};
+function setWord(w){current=w;$("cn").textContent=w.cn;$("py").textContent=w.py;$("en").textContent=(w.meaning||w.en)+" · "+w.en}
+async function fetchWithTimeout(url,ms=9000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),ms);
+ try{return await fetch(url,{signal:controller.signal,headers:{"Accept":"application/json"}})}
+ finally{clearTimeout(timer)}
+}
+function setLookupStatus(msg){$("lookupStatus").textContent=msg}
+function openGoogleTranslate(q){
+ const url="https://translate.google.com/?sl=en&tl=zh-TW&text="+encodeURIComponent(q)+"&op=translate";
+ window.open(url,"_blank","noopener,noreferrer");
+}
+$("openTranslator").onclick=()=>{
+ const q=$("search").value.trim();
+ if(!q){setLookupStatus("Type an English word first.");return}
+ openGoogleTranslate(q);
+ setLookupStatus("Google Translate opened. Copy the Traditional Chinese result, then tap Paste Chinese result.");
+};
+$("pasteTranslation").onclick=()=>{
+ const q=$("search").value.trim();
+ if(!q){setLookupStatus("Type the English word first.");return}
+ const cn=prompt("Paste the Traditional Chinese translation here:");
+ if(!cn||!cn.trim())return;
+ const clean=cn.trim();
+ const known=bank.find(w=>w.cn===clean);
+ const py=known?known.py:"Tap Play to hear the Mandarin pronunciation.";
+ setWord({en:q,cn:clean,py,meaning:"Traditional Chinese · Taiwan"});
+ setLookupStatus("Translation added. Check the pronunciation with Play.");
+};
+async function lookup(){
+ let q=$("search").value.trim(); if(!q)return;
+ stopLoop();
+ let hit=bank.find(w=>w.en.toLowerCase()===q.toLowerCase());
+ if(hit){setWord(hit);setLookupStatus("Found in your built-in dictionary — works offline.");return}
+ $("lookup").textContent="Searching…"; $("lookup").disabled=true;
+ setLookupStatus("Connecting to translation service…");
+ try{
+   let cn="";
+   // First provider: MyMemory. It may be unavailable on some networks.
+   try{
+     let u="https://api.mymemory.translated.net/get?q="+encodeURIComponent(q)+"&langpair=en|zh-TW";
+     let r=await fetchWithTimeout(u,8000);
+     if(r.ok){
+       let d=await r.json();
+       let candidate=(d.responseData&&d.responseData.translatedText||"").trim();
+       if(candidate && !/PLEASE SELECT|MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(candidate))cn=candidate;
+     }
+   }catch(e){}
+   // Second provider: Google's lightweight translation endpoint.
+   if(!cn){
+     let u="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q="+encodeURIComponent(q);
+     let r=await fetchWithTimeout(u,9000);
+     if(!r.ok)throw Error("Google translation request failed ("+r.status+")");
+     let d=await r.json();
+     cn=(Array.isArray(d[0])?d[0]:[]).map(x=>x&&x[0]||"").join("").trim();
+   }
+   if(!cn)throw Error("No translation was returned.");
+   let py="Tap Play to hear the Mandarin pronunciation.";
+   try{
+     let mod=await import("https://esm.sh/pinyin-pro@3.26.0");
+     py=mod.pinyin(cn,{toneType:"symbol",type:"string"});
+   }catch(e){
+     // Translation remains usable even if the optional Pinyin library is blocked.
+   }
+   setWord({en:q,cn,py,meaning:"Traditional Chinese · Taiwan"});
+   setLookupStatus("Translation complete. Review the Chinese and tap Play.");
+ }catch(e){
+   $("cn").textContent="暫時無法翻譯";
+   $("py").textContent="Translation service unavailable";
+   $("en").textContent="Use Open Google Translate, then paste the result back here.";
+   setLookupStatus("Automatic translation could not connect. This can happen on some iPhone networks. Use the two fallback buttons above.");
+ }finally{
+   $("lookup").textContent="Search"; $("lookup").disabled=false;
+ }
+}
+$("lookup").onclick=lookup;$("search").addEventListener("keydown",e=>{if(e.key==="Enter")lookup()});
+$("save").onclick=()=>{if(!saved.some(w=>w.en.toLowerCase()===current.en.toLowerCase())){saved.unshift(current);persist();$("save").textContent="✓ Saved";setTimeout(()=>$("save").textContent="＋ Save word",1200)}};
+function renderVocab(){let q=($("filter").value||"").toLowerCase();let items=saved.filter(w=>(w.en+w.cn+w.py).toLowerCase().includes(q));$("vocabList").innerHTML=items.length?items.map((w,i)=>`<div class="vocab-item"><div><strong>${esc(w.cn)}</strong><div class="muted">${esc(w.py)} · ${esc(w.en)}</div></div><div class="row" style="flex:0;gap:5px"><button data-speak="${i}">🔊</button><button data-del="${i}">×</button></div></div>`).join(""):'<div class="muted" style="padding:15px 0">No saved words yet. Search a word and tap Save word.</div>';
+$("vocabList").querySelectorAll("[data-speak]").forEach(b=>b.onclick=()=>speak(items[+b.dataset.speak].cn));$("vocabList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{let w=items[+b.dataset.del];saved=saved.filter(x=>x!==w);persist()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+$("filter").oninput=renderVocab;
+$("importExcel").onclick=async()=>{
+ const file=$("excelFile").files[0];
+ if(!file){$("importStatus").textContent="Please choose an Excel or CSV file first.";return}
+ const btn=$("importExcel");btn.disabled=true;btn.textContent="Importing…";
+ $("importStatus").textContent="Reading your vocabulary file…";
+ try{
+   // SheetJS reads Excel workbooks in the browser; no file is uploaded to a server.
+   const XLSX=await import("https://esm.sh/xlsx@0.18.5");
+   const data=new Uint8Array(await file.arrayBuffer());
+   const wb=XLSX.read(data,{type:"array"});
+   const ws=wb.Sheets[wb.SheetNames[0]];
+   const rows=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+   if(!rows.length)throw Error("The first worksheet is empty.");
+   const norm=s=>String(s||"").trim().toLowerCase().replace(/[\s_-]+/g,"");
+   const pick=(row,keys)=>{
+     const key=Object.keys(row).find(k=>keys.includes(norm(k)));
+     return key===undefined?"":String(row[key]??"").trim();
+   };
+   let added=0,updated=0,skipped=0;
+   for(const row of rows){
+     const en=pick(row,["english","englishword","word","en"]);
+     const cn=pick(row,["chinese","traditionalchinese","中文","繁體中文","hanzi","characters","cn"]);
+     const py=pick(row,["pinyin","拼音"]);
+     const meaning=pick(row,["meaning","definition","translation","englishmeaning","意思"]);
+     if(!en||!cn){skipped++;continue}
+     const item={en,cn,py:py||"Pinyin not supplied",meaning:meaning||en};
+     const idx=saved.findIndex(w=>w.en.toLowerCase()===en.toLowerCase());
+     if(idx>=0){saved[idx]={...saved[idx],...item};updated++}
+     else{saved.unshift(item);added++}
+   }
+   persist();
+   $("importStatus").textContent=`Import complete: ${added} added, ${updated} updated, ${skipped} rows skipped.`;
+ }catch(err){
+   $("importStatus").textContent="Could not import this file. Check that it is a valid Excel workbook with column headings in the first row. If offline, connect to the internet and try again. ("+err.message+")";
+ }finally{btn.disabled=false;btn.textContent="Import vocabulary file"}
+};
+
+const quiz=[["謝謝","Thank you","Goodbye","Sorry","Please",0],["明天","Yesterday","Tomorrow","Today","Tonight",1],["喝","Eat","Sleep","Drink","Read",2],["朋友","Teacher","Friend","Family","Student",1],["哪裡","When","Who","Why","Where",3]];
+function showQuiz(){let q=quiz[quizIndex%quiz.length];$("quizCn").textContent=q[0];$("feedback").textContent="";$("options").innerHTML=q.slice(1,5).map((x,i)=>`<button class="quiz-opt" data-opt="${i}">${["A","B","C","D"][i]}. ${x}</button>`).join("");$("options").querySelectorAll("button").forEach(b=>b.onclick=()=>{if($("feedback").dataset.done)return;answered++;let ok=+b.dataset.opt===q[5];if(ok)score++;$("feedback").dataset.done="1";$("feedback").className="feedback";$("feedback").textContent=ok?"Correct! 太好了！":"Not quite. Correct answer: "+q[q[5]+1];$("score").textContent="Score: "+score+" / "+answered})}
+$("quizPlay").onclick=()=>speak($("quizCn").textContent);$("nextQuiz").onclick=()=>{quizIndex++;$("feedback").dataset.done="";showQuiz()};showQuiz();
+$("speed").onchange=()=>{};$("testVoice").onclick=()=>speak("你好，我正在學中文。",1);$("clear").onclick=()=>{if(confirm("Delete all saved vocabulary from this device?")){saved=[];persist()}};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+let d=new Date();$("today").textContent=d.toLocaleDateString("en",{month:"short",day:"numeric"});let item=daily[(Math.floor(d/86400000))%daily.length];$("dailyCn").textContent=item[0];$("dailyPy").textContent=item[1];$("dailyEn").textContent=item[2];persist();
+if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>{};
+</script>
+</body></html>
