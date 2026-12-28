@@ -1,2 +1,2 @@
-My Mandarin Daily – Chinese + English loop update
-Loop mode speaks the Chinese word/sentence once, then its English meaning/translation once, and repeats that pair. Existing voice, speed, and repeat interval settings remain. Upload all five files to the root of your GitHub Pages repository, replacing previous versions.
+My Mandarin Daily – English then Chinese loop update
+Loop mode now speaks English once, then Chinese once, and repeats: Hello → 你好 → Hello → 你好. Upload all five files to the root of your GitHub Pages repository, replacing previous versions.
